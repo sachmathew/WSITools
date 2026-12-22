@@ -135,3 +135,10 @@ def get_artifact_mask(mif_image, max_intensity=60000, window=32, b=1, k=1.01, s=
     gdf = gdf[(gdf['classification'] != 'ambiguous') & (gdf['classification'] != 'old_debris')]
     gdf['geometry'] = gdf['geometry'].scale(mif_image.scale, mif_image.scale, origin=(0, 0))
     return gdf
+
+def segment_debris_in_adata(adata, debris_gdf):
+    categories = ['Other', 'ROI_high_AF', 'ROI_debris']
+    regions_to_exclude = debris_gdf.loc[(gdf['classification'] == 'debris') | (gdf['classification'] == 'high-AF cell')]
+    for i, x, y in adata.obs[['X_centroid', 'Y_centroid']].itertuples(name=None):
+        print(f'{i}/{len(adata.obs)}', end='\r')
+        adata.obs.at[i, 'ROI_threshold_exclude'] = categories[np.clip(len(regions_to_exclude.cx[x,y]), 0, 2)]
